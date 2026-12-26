@@ -1,0 +1,25 @@
+name: publish
+on:
+  push:
+    branches: [main]
+    paths: ["posts/*.html"]
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only check the token and the bot's rights
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHECK: ${{ inputs.check_only && '--check' || '' }}
+        run: python3 post_channel.py $CHECK
